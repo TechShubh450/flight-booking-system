@@ -1,0 +1,7 @@
+# Flight Booking System - requirements
+#
+# 1. Python 3.8 or higher      (install from python.org, not via pip)
+# 2. MySQL Server 8.0 or higher (install separately, not via pip)
+# 3. Python-MySQL connector     (installed with: pip install -r requirements.txt)
+
+mysql-connector-python>=8.0
