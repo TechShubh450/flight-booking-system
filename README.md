@@ -85,19 +85,19 @@ Users log in from the same Login screen and get the user menu automatically. Onl
 
 **Login and admin menu**
 
-![Login and admin menu](screenshots/login-admin-menu.png)
+![Login and admin menu](screenshots/login-admin-menu.jpeg)
 
 **Users and their permissions (admin)**
 
-![User list](screenshots/user-list.png)
+![User list](screenshots/user-list.jpeg)
 
 **Booking a ticket (user)**
 
-![Booking](screenshots/booking.png)
+![Booking](screenshots/booking.jpeg)
 
 **Permission denied after the admin revokes `BOOK_TICKET`**
 
-![Permission denied](screenshots/permission-denied.png)
+![Permission denied](screenshots/permission-denied.jpeg)
 
 *Screenshots use dummy accounts and placeholder data.*
 
