@@ -1,70 +1,138 @@
 # Flight Booking System
 
-A console-based flight booking application written in **Python** with a **MySQL** backend.
+A console-based flight booking system built with **Python** and **MySQL**. It has separate **admin** and **user** logins, an admin-controlled permission system, hashed passwords, and bookings linked to flights and users through foreign keys.
 
 ## Features
 
-- Admin login (3 attempts) with masked (`*`) password typing
-- Add, display, search, edit and delete flights
-- Book a ticket with a simulated payment (card, UPI, net banking)
-- Cancel a ticket and view all booked tickets
-- Parameterised SQL queries and input validation
+- **Role-based login:** one login screen; the account's role decides whether you see the admin menu or the user menu.
+- **Admin controls:**
+  - Add, display, search, edit (charges, source, destination) and delete flights
+  - View all bookings
+  - Create users, list users with their permissions
+  - Grant or revoke permissions per user
+  - Activate or deactivate accounts
+- **Permission system:** users can only do what the admin has granted: `SEARCH_FLIGHT`, `BOOK_TICKET`, `CANCEL_TICKET`, `VIEW_BOOKINGS`.
+- **Private data:** a user can only see and cancel their own bookings.
+- **Secure passwords:** salted PBKDF2-SHA256 hashes (standard library `hashlib`), never stored as plain text. Input is masked with `*`.
+- **Data integrity:** foreign keys link `booking` to `users` and `flight`. A flight that has bookings cannot be deleted.
+- **Simulated payment:** card, UPI and net banking flows with OTP check. Nothing is processed or stored.
+- **Auto setup:** the database and all tables are created on first run.
 
-> **Note:** Payments are simulated for demonstration. No real payment is processed and no card/UPI/bank details are stored.
+## Tech stack
 
-## Requirements
+| Part | Details |
+|------|---------|
+| Language | Python 3.8+ |
+| Database | MySQL 8.0+ |
+| Library | `mysql-connector-python` |
 
-| Requirement                | Version | How to get it                              |
-|----------------------------|---------|--------------------------------------------|
-| Python                     | 3.8+    | [python.org](https://www.python.org)       |
-| MySQL Server (SQL)         | 8.0+    | [mysql.com](https://dev.mysql.com/downloads/) |
-| Python-MySQL connector     | 8.0+    | `pip install -r requirements.txt`          |
+## Setup
 
-## Configuration
+1. Clone the repository:
 
-Settings can be given as environment variables, so no passwords live in the code.
+   ```bash
+   git clone https://github.com/TechShubh450/flight-booking-system.git
+   cd flight-booking-system
+   ```
 
-| Variable         | Default     | Description                  |
-|------------------|-------------|------------------------------|
-| `DB_HOST`        | `localhost` | MySQL host                   |
-| `DB_USER`        | `root`      | MySQL user                   |
-| `DB_PASSWORD`    | *(asked at start)* | MySQL password (optional; if not set, the program asks) |
-| `DB_NAME`        | `airlines`  | Database name (auto-created) |
-| `ADMIN_USER`     | *(asked at start)* | App login user name (optional)  |
-| `ADMIN_PASSWORD` | *(asked at start)* | App login password (optional)   |
+2. Install the MySQL connector:
 
-**Easiest way:** just run `python flight_booking_project.py` (or press F5 in IDLE). If no app login is set, the program asks you to create a user name and password for that session, then asks for your MySQL password. Nothing is saved to disk.
+   ```bash
+   pip install mysql-connector-python
+   ```
 
-**Optional:** set the login beforehand so you are not asked each time (it is never stored in the code):
+3. Make sure MySQL is running, then set your configuration (all optional):
 
-Windows (PowerShell):
+   | Variable | Default | Purpose |
+   |----------|---------|---------|
+   | `DB_HOST` | `localhost` | MySQL host |
+   | `DB_USER` | `root` | MySQL user |
+   | `DB_PASSWORD` | *(asked at start)* | MySQL password |
+   | `DB_NAME` | `airlines` | Database name (created if missing) |
 
-```powershell
-$env:ADMIN_USER="your_username"
-$env:ADMIN_PASSWORD="your_password"
-python flight_booking_project.py
-```
+   PowerShell:
 
-Linux / macOS:
+   ```powershell
+   $env:DB_PASSWORD="your_mysql_password"
+   ```
 
-```bash
-export ADMIN_USER="your_username"
-export ADMIN_PASSWORD="your_password"
-python flight_booking_project.py
-```
+   Linux / macOS:
 
-You can also set `DB_PASSWORD` the same way to skip the MySQL password prompt.
+   ```bash
+   export DB_PASSWORD="your_mysql_password"
+   ```
 
-> **Note:** While you type a password, each character is shown as `*`. This works in a real terminal such as PowerShell, Command Prompt or the VS Code terminal (run `python flight_booking_project.py`). In IDLE, typing cannot be masked, so the text stays visible and a warning is shown.
+4. Run it:
 
-The database and both tables (`flight`, `booking`) are created automatically on first run.
+   ```bash
+   python flight_booking_project.py
+   ```
+
+> Use a real terminal (PowerShell, Command Prompt, VS Code terminal). In IDLE the password is not masked.
+
+## First run
+
+On the first run there are no accounts, so the program asks you to **create the admin account**. After that:
+
+1. Log in as the admin.
+2. Add some flights (option 1).
+3. Create users (option 6). New users start with all four permissions.
+4. Use options 8 and 9 to grant or revoke permissions.
+
+Users log in from the same Login screen and get the user menu automatically. Only the admin can create user accounts.
+
+## Screenshots
+
+**Login and admin menu**
+
+![Login and admin menu](screenshots/login-admin-menu.png)
+
+**Users and their permissions (admin)**
+
+![User list](screenshots/user-list.png)
+
+**Booking a ticket (user)**
+
+![Booking](screenshots/booking.png)
+
+**Permission denied after the admin revokes `BOOK_TICKET`**
+
+![Permission denied](screenshots/permission-denied.png)
+
+*Screenshots use dummy accounts and placeholder data.*
 
 ## Database schema
 
-**flight**: `flight_no` (PK), `flight_name`, `source`, `destination`, `amount`, `departure`, `arrival`
+| Table | Purpose | Key columns |
+|-------|---------|-------------|
+| `users` | Accounts | `user_id` (PK), `username` (unique), `password_hash`, `role` (`admin`/`user`), `is_active` |
+| `permissions` | Available permissions | `perm_id` (PK), `code` (unique) |
+| `user_permissions` | Which user has which permission | `user_id` (FK), `perm_id` (FK) |
+| `flight` | Flights | `flight_no` (PK), `flight_name`, `source`, `destination`, `amount`, `departure`, `arrival` |
+| `booking` | Tickets | `booking_id` (PK), `user_id` (FK), `flight_no` (FK), `p_name`, `status` (`BOOKED`/`CANCELLED`), `booked_on` |
 
-**booking**: `booking_id` (PK), `p_name`, `source`, `destination`
+If an older version's `booking` table is found, it is renamed to `booking_old` so no data is lost.
 
-## Authors
+## Menus
 
-Shubham Srivastava
+**Admin:** add flight · display flights · search flight · edit/delete flight · view all bookings · create user · list users and permissions · grant permission · revoke permission · activate/deactivate user · logout
+
+**User:** display flights · search flight · book ticket and payment · cancel my ticket · view my bookings · change password · logout
+
+Each user action is checked against the permissions the admin has granted.
+
+## Limitations and future scope
+
+- There is no admin "reset password" option yet.
+- The protection is inside the application; anyone with MySQL credentials can read the database directly. A production version would use a web or API layer with separate database accounts.
+- Booking has no date, seat selection or passenger count.
+- Payment is simulated only.
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+## Author
+
+**Shubham Srivastava**, BCA (AI & ML), University of Lucknow
+[GitHub](https://github.com/TechShubh450)
